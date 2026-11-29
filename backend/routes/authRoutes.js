@@ -12,10 +12,10 @@ router.post("/login", login);
 
 // Protected profile
 router.get("/profile", protect, (req, res) => {
-    res.status(200).json({
-        message: "Profile accessed successfully",
-        user: req.user
-    });
+  res.status(200).json({
+    message: "Profile accessed successfully",
+    user: req.user,
+  });
 });
 
 module.exports = router;

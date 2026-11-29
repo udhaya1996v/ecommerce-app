@@ -1,12 +1,11 @@
-
 const express = require("express");
 const router = express.Router();
 
 const {
-    addToCart,
-    getCart,
-    updateCart,
-    removeFromCart
+  addToCart,
+  getCart,
+  updateCart,
+  removeFromCart,
 } = require("../controllers/cartController");
 
 const protect = require("../middleware/authMiddleware.js");
@@ -25,7 +24,7 @@ router.delete("/remove/:productId", protect, removeFromCart);
 
 // Test route
 router.get("/test", (req, res) => {
-    res.send("Cart route is working!");
+  res.send("Cart route is working!");
 });
 
 module.exports = router;
