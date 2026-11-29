@@ -21,9 +21,9 @@ function Navbar() {
           Home
         </Link>
 
-        <a href="/#products" className="hover:text-amber-400">
-          Products
-        </a>
+       <Link to="/#products" className="hover:text-amber-400">
+  Products
+</Link>
 
         <Link to="/cart" className="hover:text-amber-400">
           Cart
