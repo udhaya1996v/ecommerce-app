@@ -20,14 +20,15 @@ E-Commerce Application is a full-stack e-commerce web application built using th
 - Cancel pending orders
 
 ### Admin Features
-- Admin authentication
-- Add new products
-- Update product details
-- Delete products
+- Admin authentication and role-based access
 - View all customer orders
 - View total orders and sales
 - Update order status
-- Manage inventory through product stock
+- Manage product inventory through stock validation
+- Automatically decrease product stock when orders are placed
+- Restore product stock when pending orders are cancelled
+- Add, update and delete products through protected backend REST API endpoints (admin only)
+- Admin login authentication not provided due to security purpose. If required will be shared with reviewer 
 
 ## 🛠️ Technologies Used
 
