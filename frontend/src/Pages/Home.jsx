@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import API from "../api";
 
 function Home() {
+  const location = useLocation();
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -25,6 +27,16 @@ function Home() {
 
     fetchProducts();
   }, []);
+  useEffect(() => {
+  setSelectedCategory("All");
+  setSearch("");
+
+  if (location.state?.resetProducts) {
+    document.getElementById("products")?.scrollIntoView({
+      behavior: "smooth",
+    });
+  }
+}, [location.key]);
 
   // Filter products by name
   const filteredProducts = products.filter((product) => {

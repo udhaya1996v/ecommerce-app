@@ -21,7 +21,11 @@ function Navbar() {
           Home
         </Link>
 
-       <Link to="/#products" className="hover:text-amber-400">
+      <Link
+  to="/"
+  state={{ resetProducts: true }}
+  className="hover:text-amber-400"
+>
   Products
 </Link>
 
