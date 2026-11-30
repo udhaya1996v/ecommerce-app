@@ -1,4 +1,4 @@
-#  MERN Stack E-Commerce Application
+#  MERN Stack E-Commerce Applicationy
 
 E-Commerce Application is a full-stack e-commerce web application built using the MERN stack. It allows customers to browse products, search by category, add products to their cart, place orders, and track their order status. Administrators can manage products and customer orders.
 
@@ -98,16 +98,6 @@ cd ecommerce-app
 cd backend
 npm install
 ```
-
-Create a `.env` file inside the backend folder:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-```
-
-Replace the placeholder values with your own MongoDB Atlas connection string and a secure JWT secret.
 
 Start the backend:
 
