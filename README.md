@@ -172,8 +172,8 @@ Main collections:
 
 ### Live Application Links
 
-- Frontend URL: Add your Netlify URL here
-- Backend URL: Add your Render URL here
+- Frontend URL: https://udhaya-ecommerce.netlify.app
+- Backend URL:  https://ecommerce-backend-rtz2.onrender.com
 
 ### Source Code
 
