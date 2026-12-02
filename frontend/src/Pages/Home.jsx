@@ -1,3 +1,4 @@
+import { useAuth } from "../context/AuthContext";
 import { useEffect, useState } from "react";
 import { useLocation,useNavigate } from "react-router-dom";
 import API from "../api";
@@ -5,6 +6,7 @@ import API from "../api";
 function Home() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -253,16 +255,29 @@ setTimeout(() => {
                   >
                     Add to Cart
                   </button>
-                  <button
+                 <button
   disabled={product.stock < 1}
   onClick={() => {
-    navigate("/checkout", {
+  if (!currentUser) {
+    navigate("/login", {
       state: {
-        buyNowProduct: product,
-        quantity: 1,
+        from: "/checkout",
+        checkoutState: {
+          buyNowProduct: product,
+          quantity: 1,
+        },
       },
     });
-  }}
+    return;
+  }
+
+  navigate("/checkout", {
+    state: {
+      buyNowProduct: product,
+      quantity: 1,
+    },
+  });
+}}
   className="mt-3 w-full rounded-lg bg-amber-500 py-3 font-semibold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-slate-400"
 >
   {product.stock < 1 ? "Out of Stock" : "Buy Now"}

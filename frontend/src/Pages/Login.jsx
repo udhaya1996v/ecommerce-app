@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation,Link } from "react-router-dom";
 import API from "../api";
 import { useAuth } from "../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -45,14 +45,14 @@ function Login() {
       setPassword("");
 
       // Redirect based on account role
-      if (response.data.user.role === "admin")
-         {
-        navigate("/admin/orders");
-      }
-       else 
-        {
-        navigate("/");
-      }
+     
+if (response.data.user.role === "admin") {
+  navigate("/admin/orders");
+} else {
+  navigate(location.state?.from || "/", {
+    state: location.state?.checkoutState,
+  });
+}
     } 
     catch (error) 
     {
