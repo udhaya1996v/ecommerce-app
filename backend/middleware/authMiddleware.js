@@ -6,7 +6,7 @@ const protect = (req, res, next) => {
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
-        message: "Log in to your account to continue adding items.",
+        message: "Login to your account to continue adding items.",
       });
     }
 
