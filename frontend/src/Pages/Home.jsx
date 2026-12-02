@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation,useNavigate } from "react-router-dom";
 import API from "../api";
 
 function Home() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const productImages = import.meta.glob("../assets/**/*", {
     eager: true,
     import: "default",
@@ -52,7 +54,39 @@ function Home() {
   const categories = [...new Set(products.map((product) => product.category))];
 
   return (
-    <div className="min-h-screen bg-white">
+  <>
+    {/* GREEN SUCCESS TOAST */}
+    {successMessage && (
+      <div className="fixed left-1/2 top-6 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-green-200 bg-white px-7 py-5 shadow-2xl">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-xl font-bold text-green-600">
+          ✓
+        </div>
+
+        <div>
+          <p className="text-lg font-bold text-green-700">Success!</p>
+          <p className="mt-1 text-base text-slate-600">
+            {successMessage}
+          </p>
+        </div>
+      </div>
+    )}
+
+    {/* RED ERROR TOAST */}
+    {errorMessage && (
+      <div className="fixed left-1/2 top-6 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-red-200 bg-white px-7 py-5 shadow-2xl">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl font-bold text-red-600">
+          !
+        </div>
+
+        <div>
+          <p className="text-lg font-bold text-red-700">Error!</p>
+          <p className="mt-1 text-base text-slate-600">
+            {errorMessage}
+          </p>
+        </div>
+      </div>
+    )}
+<div className="min-h-screen bg-white">
       {/* HERO SECTION */}
       <section className="flex min-h-[400px] items-center justify-center bg-gradient-to-r from-slate-900 to-slate-700 px-6 py-16 text-center">
         <div className="max-w-2xl">
@@ -80,6 +114,7 @@ function Home() {
             Shop Now
           </button>
         </div>
+        
       </section>
 
       {/* CATEGORIES */}
@@ -198,18 +233,40 @@ function Home() {
                           quantity: 1,
                         });
 
-                        alert("Product added to cart successfully!");
+                       setSuccessMessage("Product added to cart successfully!");
+
+setTimeout(() => {
+  setSuccessMessage("");
+}, 2000);
                       } catch (error) {
-                        alert(
-                          error.response?.data?.message ||
-                            "Please login to add products.",
-                        );
-                      }
+  setErrorMessage(
+    error.response?.data?.message ||
+      "Please login to add products."
+  );
+
+  setTimeout(() => {
+    setErrorMessage("");
+  }, 2000);
+}
                     }}
                     className="mt-5 w-full rounded-lg bg-slate-900 py-3 font-semibold text-white transition hover:bg-amber-500"
                   >
                     Add to Cart
                   </button>
+                  <button
+  disabled={product.stock < 1}
+  onClick={() => {
+    navigate("/checkout", {
+      state: {
+        buyNowProduct: product,
+        quantity: 1,
+      },
+    });
+  }}
+  className="mt-3 w-full rounded-lg bg-amber-500 py-3 font-semibold text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-slate-400"
+>
+  {product.stock < 1 ? "Out of Stock" : "Buy Now"}
+</button>
                 </div>
               </div>
             ))}
@@ -234,6 +291,7 @@ function Home() {
         </p>
       </footer>
     </div>
+    </>
   );
 }
 

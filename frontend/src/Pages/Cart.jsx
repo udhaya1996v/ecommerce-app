@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../api";
 
-function Cart() {
+function Cart() 
+{
   const [cart, setCart] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -10,17 +11,25 @@ function Cart() {
 
   // Fetch cart
   const fetchCart = async () => {
-    try {
+    try
+     {
       const response = await API.get("/cart");
       setCart(response.data.items || []);
       setError("");
-    } catch (error) {
-      if (error.response?.status === 404) {
+    } 
+    catch (error)
+     {
+      if (error.response?.status === 404)
+         {
         setCart([]);
-      } else {
+      } 
+      else
+         {
         setError(error.response?.data?.message || "Failed to load cart");
       }
-    } finally {
+    } 
+    finally 
+    {
       setLoading(false);
     }
   };
@@ -39,7 +48,9 @@ function Cart() {
 
       await fetchCart();
       setError("");
-    } catch (error) {
+    } 
+    catch (error)
+     {
       setError(error.response?.data?.message || "Failed to update quantity");
     }
   };
@@ -62,7 +73,8 @@ function Cart() {
     0,
   );
 
-  if (loading) {
+  if (loading) 
+    {
     return <p className="p-10 text-center">Loading cart...</p>;
   }
 

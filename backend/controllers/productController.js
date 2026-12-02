@@ -10,7 +10,6 @@ const createProduct = async (req, res) => {
         message: "Please provide all required product details",
       });
     }
-
     const product = await Product.create({
       name,
       price,

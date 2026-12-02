@@ -9,8 +9,7 @@ const placeOrder = async (req, res) => {
   const session = await mongoose.startSession();
 
   try {
-    const { shippingAddress } = req.body;
-
+    const { shippingAddress, productId, quantity } = req.body;
     // Validate shipping address
     const requiredFields = [
       "fullName",
@@ -35,51 +34,93 @@ const placeOrder = async (req, res) => {
     }
 
     let createdOrder;
+    const isBuyNow = Boolean(productId);
 
     await session.withTransaction(async () => {
+
+      
       // Find user's cart
-      const cart = await Cart.findOne({
-        user: req.user.id,
-      }).session(session);
+      
+let cart = null;
 
-      if (!cart || cart.items.length === 0) {
-        const error = new Error("Your cart is empty");
-        error.statusCode = 400;
-        throw error;
-      }
+const orderItems = [];
+let totalAmount = 0;
 
-      const orderItems = [];
-      let totalAmount = 0;
+if (isBuyNow) {
+  if (
+    !mongoose.Types.ObjectId.isValid(productId) ||
+    !Number.isInteger(quantity) ||
+    quantity < 1
+  ) {
+    const error = new Error("Invalid product or quantity");
+    error.statusCode = 400;
+    throw error;
+  }
 
-      // Check products and prepare order
-      for (const item of cart.items) {
-        const product = await Product.findById(item.product).session(session);
+  const product = await Product.findById(productId).session(session);
 
-        if (!product) {
-          const error = new Error("Product not found");
-          error.statusCode = 404;
-          throw error;
-        }
+  if (!product) {
+    const error = new Error("Product not found");
+    error.statusCode = 404;
+    throw error;
+  }
 
-        if (
-          !Number.isInteger(item.quantity) ||
-          item.quantity < 1 ||
-          product.stock < item.quantity
-        ) {
-          const error = new Error(`Insufficient stock for ${product.name}`);
-          error.statusCode = 400;
-          throw error;
-        }
+  if (product.stock < quantity) {
+    const error = new Error(`Insufficient stock for ${product.name}`);
+    error.statusCode = 400;
+    throw error;
+  }
 
-        orderItems.push({
-          product: product._id,
-          name: product.name,
-          price: product.price,
-          quantity: item.quantity,
-        });
+  orderItems.push({
+    product: product._id,
+    name: product.name,
+    price: product.price,
+    quantity,
+  });
 
-        totalAmount += product.price * item.quantity;
-      }
+  totalAmount = product.price * quantity;
+
+} else {
+  cart = await Cart.findOne({
+    user: req.user.id,
+  }).session(session);
+
+  if (!cart || cart.items.length === 0) {
+    const error = new Error("Your cart is empty");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  for (const item of cart.items) {
+    const product = await Product.findById(item.product).session(session);
+
+    if (!product) {
+      const error = new Error("Product not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1 ||
+      product.stock < item.quantity
+    ) {
+      const error = new Error(`Insufficient stock for ${product.name}`);
+      error.statusCode = 400;
+      throw error;
+    }
+
+    orderItems.push({
+      product: product._id,
+      name: product.name,
+      price: product.price,
+      quantity: item.quantity,
+    });
+
+    totalAmount += product.price * item.quantity;
+  }
+}
+
 
       // Reduce stock
       for (const item of orderItems) {
@@ -126,9 +167,11 @@ const placeOrder = async (req, res) => {
 
       createdOrder = orders[0];
 
-      // Clear cart
+      // Clear cart only for normal cart checkout
+if (!isBuyNow) {
       cart.items = [];
       await cart.save({ session });
+}
     });
 
     return res.status(201).json({
@@ -144,7 +187,7 @@ const placeOrder = async (req, res) => {
   }
 };
 
-// 2. Get logged-in user's orders
+//  Get logged-in user's orders
 const getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({
@@ -162,7 +205,7 @@ const getMyOrders = async (req, res) => {
   }
 };
 
-// 3. Admin gets all orders
+//  Admin gets all orders
 
 const getAllOrders = async (req, res) => {
   try {
@@ -182,7 +225,7 @@ const getAllOrders = async (req, res) => {
   }
 };
 
-// 4. Admin updates order status
+// Admin updates order status
 const updateOrderStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -232,7 +275,7 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
-// 5. Customer cancels a pending order
+// Customer cancels a pending order
 const cancelOrder = async (req, res) => {
   const session = await mongoose.startSession();
 

@@ -3,29 +3,41 @@ import { useNavigate } from "react-router-dom";
 import API from "../api";
 import { useAuth } from "../context/AuthContext";
 
-function AdminOrders() {
+function AdminOrders() 
+{
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { logout } = useAuth();
-
-const handleLogout = () => {
+  const handleLogout = () => {
   logout();
   navigate("/", { replace: true });
 };
-  const fetchOrders = async () => {
-    try {
+
+//fetch orders
+  const fetchOrders = async () =>
+     {
+    try 
+    {
       const response = await API.get("/orders");
       setOrders(response.data.orders || []);
-    } catch (error) {
+    }
+     catch (error) 
+     {
       setError(
         error.response?.data?.message || "Unable to fetch orders"
       );
-    } finally {
+    } 
+    finally 
+    {
       setLoading(false);
     }
   };
+
+
+  //update status
+
   const updateStatus = async (orderId, status) => {
   try {
     const response = await API.put(`/orders/${orderId}/status`, {
@@ -34,10 +46,10 @@ const handleLogout = () => {
 
     alert(response.data.message || "Order status updated!");
     fetchOrders();
-  } catch (error) {
-    alert(
-      error.response?.data?.message || "Failed to update order status"
-    );
+  } 
+  catch (error) 
+  {
+    alert(error.response?.data?.message || "Failed to update order status");
   }
 };
 
@@ -62,13 +74,15 @@ const totalSales = orders
     0
   );
 
-  if (loading) {
+  if (loading)
+     {
     return <p className="p-8 text-center">Loading orders...</p>;
-  }
+    }
 
-  if (error) {
+  if (error) 
+    {
     return <p className="p-8 text-center text-red-600">{error}</p>;
-  }
+    }
 
   return (
     <div className="min-h-screen bg-slate-100 p-6">
@@ -87,7 +101,7 @@ const totalSales = orders
     </h1>
   </div>
 </div>
-      {/* DASHBOARD SUMMARY */}
+     
 <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
 
   <div className="rounded-xl bg-white p-6 shadow">

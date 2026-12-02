@@ -18,12 +18,14 @@ function Login() {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail))
+       {
       setError("Please enter a valid email address");
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 8) 
+      {
       setError("Password must contain at least 8 characters");
       return;
     }
@@ -43,16 +45,23 @@ function Login() {
       setPassword("");
 
       // Redirect based on account role
-      if (response.data.user.role === "admin") {
+      if (response.data.user.role === "admin")
+         {
         navigate("/admin/orders");
-      } else {
+      }
+       else 
+        {
         navigate("/");
       }
-    } catch (error) {
+    } 
+    catch (error) 
+    {
       setError(
         error.response?.data?.message || "Login failed. Please try again.",
       );
-    } finally {
+    } 
+    finally
+     {
       setLoading(false);
     }
   };
@@ -68,7 +77,7 @@ function Login() {
         </h1>
 
         <p className="mb-8 text-center text-slate-500">
-          Login to your Buyora account
+          Login to your E-Commerce Web Application account
         </p>
 
         <label className="mb-2 block font-semibold text-slate-700">Email</label>

@@ -14,9 +14,13 @@ function MyOrders() {
       const response = await API.get("/orders/my-orders");
       console.log("MY ORDERS RESPONSE:", response.data);
       setOrders(response.data.orders || []);
-    } catch (error) {
+    } 
+    catch (error)
+     {
       setError(error.response?.data?.message || "Failed to load orders");
-    } finally {
+    }
+     finally 
+     {
       setLoading(false);
     }
   };
@@ -35,7 +39,8 @@ function MyOrders() {
     }
   };
 
-  if (loading) {
+  if (loading)
+     {
     return <p className="p-10 text-center">Loading orders...</p>;
   }
 

@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import API from "../api";
 
-function Checkout() {
+function Checkout() 
+{
   const navigate = useNavigate();
-
+  const location = useLocation();
+  const buyNowProduct = location.state?.buyNowProduct;
+  const [buyNowQuantity, setBuyNowQuantity] = useState(location.state?.quantity || 1,);
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
@@ -13,10 +16,10 @@ function Checkout() {
     state: "",
     pincode: "",
   });
-
   const [error, setError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const fields = [
     { name: "fullName", label: "Full Name" },
@@ -136,7 +139,7 @@ function Checkout() {
     setLoading(true);
 
     try {
-      const response = await API.post("/orders", {
+      const orderData = {
         shippingAddress: {
           ...form,
           fullName: form.fullName.trim(),
@@ -144,10 +147,20 @@ function Checkout() {
           city: form.city.trim(),
           state: form.state.trim(),
         },
-      });
+      };
 
-      alert(response.data.message);
-      navigate("/orders");
+      if (buyNowProduct) {
+        orderData.productId = buyNowProduct._id;
+        orderData.quantity = buyNowQuantity;
+      }
+
+      const response = await API.post("/orders", orderData);
+
+      setSuccessMessage(response.data.message);
+
+      setTimeout(() => {
+        navigate("/orders");
+      }, 2000);
     } catch (err) {
       setError(err.response?.data?.message || "Unable to place order");
     } finally {
@@ -163,7 +176,65 @@ function Checkout() {
         <p className="mb-8 text-slate-500">
           Enter your shipping details to place your order.
         </p>
+        {buyNowProduct && (
+          <div className="mb-6 rounded-xl border border-slate-200 p-4">
+            <h2 className="mb-3 text-lg font-bold">Buy Now – Order Summary</h2>
 
+            <h3 className="font-semibold">{buyNowProduct.name}</h3>
+
+            <p className="mt-2 text-slate-600">
+              Price: ₹{buyNowProduct.price.toLocaleString("en-IN")}
+            </p>
+
+            <div className="mt-4 flex items-center gap-4">
+              <span className="font-semibold">Quantity:</span>
+
+              <button
+                type="button"
+                disabled={buyNowQuantity <= 1}
+                onClick={() =>
+                  setBuyNowQuantity((prev) => Math.max(1, prev - 1))
+                }
+                className="rounded bg-slate-200 px-3 py-1"
+              >
+                −
+              </button>
+
+              <span className="font-bold">{buyNowQuantity}</span>
+
+              <button
+                type="button"
+                disabled={buyNowQuantity >= buyNowProduct.stock}
+                onClick={() =>
+                  setBuyNowQuantity((prev) =>
+                    Math.min(buyNowProduct.stock, prev + 1),
+                  )
+                }
+                className="rounded bg-slate-200 px-3 py-1"
+              >
+                +
+              </button>
+            </div>
+
+            <p className="mt-4 font-bold">
+              Subtotal: ₹
+              {(buyNowProduct.price * buyNowQuantity).toLocaleString("en-IN")}
+            </p>
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="fixed left-1/2 top-6 z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-green-200 bg-white px-7 py-5 shadow-2xl">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-xl font-bold text-green-600">
+              ✓
+            </div>
+
+            <div>
+              <p className="font-bold text-green-700">Success!</p>
+              <p className="text-sm text-slate-600">{successMessage}</p>
+            </div>
+          </div>
+        )}
         <form onSubmit={placeOrder}>
           {fields.map((field) => (
             <div key={field.name} className="mb-5">
@@ -198,10 +269,18 @@ function Checkout() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={
+              loading ||
+              !!successMessage ||
+              (buyNowProduct && buyNowProduct.stock < 1)
+            }
             className="w-full rounded-lg bg-amber-500 py-3 font-bold text-white hover:bg-amber-600 disabled:opacity-60"
           >
-            {loading ? "Placing Order..." : "Place Order"}
+            {loading
+              ? "Placing Order..."
+              : buyNowProduct && buyNowProduct.stock < 1
+                ? "Out of Stock"
+                : "Place Order"}
           </button>
         </form>
       </div>

@@ -89,7 +89,9 @@ function Register() {
           Create Account
         </h1>
 
-        <p className="mb-8 text-center text-slate-500">Join Buyora today</p>
+        <p className="mb-8 text-center text-slate-500">
+          Join E-Commerce Web Application today
+        </p>
 
         {[
           { name: "name", label: "Username", type: "text" },
