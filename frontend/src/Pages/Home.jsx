@@ -209,7 +209,7 @@ function Home() {
                     <h3 className="mt-2 min-h-[56px] text-xl font-bold text-slate-900 line-clamp-2">
                       {product.name}
                     </h3>
-                    <p className="mt-2 text-sm leading-5 text-slate-500">
+                   <p className="mt-2 min-h-[80px] text-sm leading-5 text-slate-500">
                       {product.description}
                     </p>
 
